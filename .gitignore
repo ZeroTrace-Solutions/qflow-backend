@@ -35,7 +35,6 @@ build/
 ### Environment Variables & Local Secrets ###
 .env
 .env.*
-!.env.example
 application-local.yaml
 application-local.yml
 application-local.properties
