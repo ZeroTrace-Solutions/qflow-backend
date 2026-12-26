@@ -10,13 +10,31 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod}
       SERVER_PORT: ${SERVER_PORT:-8080}
+      # Set DB_HOST to the PostgreSQL container/service name on the shared Docker network
+      DB_HOST: ${DB_HOST:?Set DB_HOST to the PostgreSQL container name}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_NAME: ${DB_NAME:?Set DB_NAME in .env}
+      DB_USER: ${DB_USER:?Set DB_USER in .env}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      API_KEY_PEPPER: ${API_KEY_PEPPER:?Set API_KEY_PEPPER in .env}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
     ports:
-      - "${SERVER_PORT:-8080}:8080"
+      - "${SERVER_PORT:-8080}:${SERVER_PORT:-8080}"
+    networks:
+      - db_net
     extra_hosts:
       - "host.docker.internal:host-gateway"
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health"]
+      test: ["CMD-SHELL", "wget -qO- http://localhost:$${SERVER_PORT:-8080}/actuator/health > /dev/null || exit 1"]
       interval: 30s
       timeout: 5s
       start_period: 40s
       retries: 3
+
+networks:
+  # External Docker network shared with the PostgreSQL container on the VPS.
+  # Override DB_NETWORK in .env to match your existing Postgres container's network name.
+  db_net:
+    external: true
+    name: ${DB_NETWORK:?Set DB_NETWORK to the PostgreSQL Docker network name}
