@@ -1,0 +1,6 @@
+services:
+  qflow-backend:
+    container_name: qflow-backend-dev
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      LOG_LEVEL_APP: ${LOG_LEVEL_APP:-DEBUG}
