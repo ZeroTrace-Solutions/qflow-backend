@@ -1,6 +1,9 @@
 spring:
   application:
     name: qflow
+  autoconfigure:
+    exclude:
+      - org.springframework.ai.vectorstore.redis.autoconfigure.RedisVectorStoreAutoConfiguration
   config:
     import: optional:file:.env[.properties]
   profiles:
