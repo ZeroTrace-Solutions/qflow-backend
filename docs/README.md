@@ -8,6 +8,7 @@ Per-service reference documentation covering business logic, service internals, 
 
 ## Services
 
+- [Auth Service](auth-service.md) — `AuthService` (`/api/v1/auth`: register, login, me)
 - [API Key Service](api-key-service.md) — `ApiKeyService` (`/api/v1/api-keys`)
 - [Image Service](image-service.md) — `ImageService` (`/api/v1/images`)
 - [Exam Service](exam-service.md) — `ExamService` (`/api/v1/exams`)

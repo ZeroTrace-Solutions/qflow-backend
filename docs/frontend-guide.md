@@ -1,6 +1,6 @@
 # Frontend Integration Guide
 
-> **API Version:** `v1` | **Last Updated:** `2026-12-30`
+> **API Version:** `v1` | **Last Updated:** `2026-12-30` (`v1.1.0`)
 
 Everything the frontend team needs to integrate with the **QFlow Backend** REST API and WebSocket broker.
 
@@ -33,8 +33,69 @@ Credentials: enabled (`allowCredentials: true`)
 | Dashboard (Tutor / Student) | `Authorization` | `Authorization: Bearer <JWT_TOKEN>` |
 | AI Agent / External Integration | `X-API-Key` | `X-API-Key: qf_...` |
 
-> [!NOTE]
-> The login/register endpoints under `/api/v1/auth/**` are permitted publicly in `SecurityConfig` and will be wired next. Until then, use a signed JWT token generated with `JWT_SECRET` or a created `X-API-Key`.
+### Sign Up, Login & Current User (`/api/v1/auth`)
+
+Public endpoints: `POST /api/v1/auth/register` and `POST /api/v1/auth/login`.  
+Authenticated endpoint: `GET /api/v1/auth/me`.
+
+```ts
+export type AccountRole = "TUTOR" | "STUDENT";
+
+export interface RegisterRequest {
+  username: string;   // 3..100 chars, unique
+  email: string;      // valid email, unique
+  password: string;   // min 8 chars
+  name: string;       // full display name
+  dob?: string;       // optional ISO date (YYYY-MM-DD)
+  role: AccountRole;
+}
+
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface AuthUserResponse {
+  id: string;
+  username: string;
+  email: string;
+  name: string;
+  roles: string[];    // e.g. ["ROLE_TEACHER", "ROLE_TUTOR"] or ["ROLE_STUDENT"]
+}
+
+export interface AuthResponse {
+  accessToken: string;
+  tokenType: "Bearer";
+  expiresInSeconds: number; // 86400 (24h)
+  user: AuthUserResponse;
+}
+```
+
+```ts
+// Sign up
+const auth = await apiFetch<AuthResponse>("/auth/register", {
+  method: "POST",
+  body: JSON.stringify({
+    username: "prof_ada",
+    email: "ada@ztsolutions.tech",
+    password: "StrongPassword123!",
+    name: "Ada Lovelace",
+    role: "TUTOR",
+  }),
+});
+
+// Log in
+const session = await apiFetch<AuthResponse>("/auth/login", {
+  method: "POST",
+  body: JSON.stringify({
+    email: "ada@ztsolutions.tech",
+    password: "StrongPassword123!",
+  }),
+});
+
+// Store session.accessToken and pass it to apiFetch(..., session.accessToken)
+const me = await apiFetch<AuthUserResponse>("/auth/me", {}, session.accessToken);
+```
 
 ## Standard Response Shapes
 
@@ -305,13 +366,16 @@ The broker is configured at `/ws` for upcoming live-session features:
 
 ## Upcoming Sections (Append Here)
 
-- **Auth (`/api/v1/auth/**`):** Login, register, token refresh, and automatic `studentId` resolution from JWT.
+- **Automatic `studentId` from JWT:** Derive `studentId` on attempt endpoints from the authenticated student principal instead of query/body params.
 - **Live Session WebSocket Events:** Exact `/app/...` payloads and `/topic/...` / `/user/queue/...` event schemas.
 - **Written Questions Grading:** Manual grading and feedback endpoints.
 
 ---
 
 ## Changelog
+
+### v1.1.0 — 2026-12-30
+- **Added:** Sign up (`POST /api/v1/auth/register`), Login (`POST /api/v1/auth/login`), and Current User (`GET /api/v1/auth/me`) documentation with TypeScript types and examples.
 
 ### v1.0.0 — 2026-12-30
 - Added initial REST integration guide for API Keys, Images (Cloudinary/local fallback), Exams, Questions (`Choices`, `TrueFalse`), Attempts, Grading, and Leaderboard.
