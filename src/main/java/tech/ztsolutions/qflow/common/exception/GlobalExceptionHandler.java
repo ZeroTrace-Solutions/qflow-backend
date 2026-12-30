@@ -12,6 +12,7 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import tech.ztsolutions.qflow.common.dto.ErrorResponse;
 import tech.ztsolutions.qflow.common.dto.ErrorResponse.FieldErrorDetail;
 
@@ -92,6 +93,20 @@ public class GlobalExceptionHandler {
 				request.getRequestURI()
 		);
 		return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+	}
+
+	@ExceptionHandler(MaxUploadSizeExceededException.class)
+	public ResponseEntity<ErrorResponse> handleMaxUploadSize(
+			MaxUploadSizeExceededException ex,
+			HttpServletRequest request
+	) {
+		ErrorResponse body = ErrorResponse.of(
+				HttpStatus.CONTENT_TOO_LARGE.value(),
+				HttpStatus.CONTENT_TOO_LARGE.getReasonPhrase(),
+				"Uploaded file exceeds the maximum allowed size of 5 MB",
+				request.getRequestURI()
+		);
+		return ResponseEntity.status(HttpStatus.CONTENT_TOO_LARGE).body(body);
 	}
 
 	@ExceptionHandler(EntityNotFoundException.class)
