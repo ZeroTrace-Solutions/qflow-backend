@@ -42,6 +42,9 @@ public class Exam extends BaseEntity {
 	@Column(name = "duration_mins")
 	private Integer durationMins;
 
+	@Column(name = "duration_seconds")
+	private Integer durationSeconds;
+
 	@Column(name = "is_retriable", nullable = false)
 	private boolean retriable = false;
 
