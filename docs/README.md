@@ -5,6 +5,7 @@ Per-service reference documentation covering business logic, service internals, 
 ## Guides
 
 - [Frontend Integration Guide](frontend-guide.md) — Base URLs, auth, CORS, TypeScript types, fetch helper, tutor/student flows, and WebSocket STOMP reference
+- [Tutor API Key Guide](tutor-api-key-guide.md) — Create/use `X-API-Key` to create questions, build/publish exams, and fetch results & leaderboards
 
 ## Services
 
