@@ -7,7 +7,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = "app")
 public record AppProperties(
 		Security security,
-		Cors cors
+		Cors cors,
+		Cloudinary cloudinary
 ) {
 
 	public AppProperties {
@@ -16,6 +17,9 @@ public record AppProperties(
 		}
 		if (cors == null) {
 			cors = new Cors(List.of());
+		}
+		if (cloudinary == null) {
+			cloudinary = new Cloudinary("", "", "", "qflow");
 		}
 	}
 
@@ -42,5 +46,30 @@ public record AppProperties(
 			}
 		}
 	}
-}
 
+	public record Cloudinary(
+			String cloudName,
+			String apiKey,
+			String apiSecret,
+			String uploadFolder
+	) {
+		public Cloudinary {
+			if (cloudName == null) {
+				cloudName = "";
+			}
+			if (apiKey == null) {
+				apiKey = "";
+			}
+			if (apiSecret == null) {
+				apiSecret = "";
+			}
+			if (uploadFolder == null || uploadFolder.isBlank()) {
+				uploadFolder = "qflow";
+			}
+		}
+
+		public boolean isConfigured() {
+			return !cloudName.isBlank() && !apiKey.isBlank() && !apiSecret.isBlank();
+		}
+	}
+}

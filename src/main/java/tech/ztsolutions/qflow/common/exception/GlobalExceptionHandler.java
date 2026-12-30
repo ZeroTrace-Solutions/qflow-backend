@@ -66,6 +66,34 @@ public class GlobalExceptionHandler {
 		return ResponseEntity.status(HttpStatus.FORBIDDEN).body(body);
 	}
 
+	@ExceptionHandler(IllegalArgumentException.class)
+	public ResponseEntity<ErrorResponse> handleBadRequest(
+			IllegalArgumentException ex,
+			HttpServletRequest request
+	) {
+		ErrorResponse body = ErrorResponse.of(
+				HttpStatus.BAD_REQUEST.value(),
+				HttpStatus.BAD_REQUEST.getReasonPhrase(),
+				ex.getMessage() != null ? ex.getMessage() : "Invalid request",
+				request.getRequestURI()
+		);
+		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+	}
+
+	@ExceptionHandler(IllegalStateException.class)
+	public ResponseEntity<ErrorResponse> handleConflict(
+			IllegalStateException ex,
+			HttpServletRequest request
+	) {
+		ErrorResponse body = ErrorResponse.of(
+				HttpStatus.CONFLICT.value(),
+				HttpStatus.CONFLICT.getReasonPhrase(),
+				ex.getMessage() != null ? ex.getMessage() : "Operation conflicts with current state",
+				request.getRequestURI()
+		);
+		return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+	}
+
 	@ExceptionHandler(EntityNotFoundException.class)
 	public ResponseEntity<ErrorResponse> handleNotFound(
 			EntityNotFoundException ex,
