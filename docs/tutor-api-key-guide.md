@@ -2,7 +2,7 @@
 
 This guide walks tutors (and tutor-owned AI agents / scripts) through creating an API key and using it to manage exams, create questions, and inspect exam results and leaderboards.
 
-**Base URL:** `http://localhost:8080/api/v1` (replace with your VPS domain in production)
+**Base URL:** `https://api-qflow.ztsolutions.tech/api/v1`
 
 ---
 
@@ -13,7 +13,7 @@ API key management itself requires your tutor JWT (`Authorization: Bearer <JWT_T
 ### 1.1 Log in as a Tutor (or register)
 
 ```bash
-curl -X POST http://localhost:8080/api/v1/auth/login \
+curl -X POST https://api-qflow.ztsolutions.tech/api/v1/auth/login \
   -H "Content-Type: application/json" \
   -d '{
     "email": "ada@ztsolutions.tech",
@@ -26,7 +26,7 @@ Copy `accessToken` from the response.
 ### 1.2 Generate a New API Key
 
 ```bash
-curl -X POST http://localhost:8080/api/v1/api-keys \
+curl -X POST https://api-qflow.ztsolutions.tech/api/v1/api-keys \
   -H "Authorization: Bearer <JWT_TOKEN>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -64,11 +64,11 @@ Response (`201 Created`):
 
 ```bash
 # List your keys (masked/prefix only)
-curl http://localhost:8080/api/v1/api-keys \
+curl https://api-qflow.ztsolutions.tech/api/v1/api-keys \
   -H "Authorization: Bearer <JWT_TOKEN>"
 
 # Revoke a key immediately
-curl -X DELETE http://localhost:8080/api/v1/api-keys/<API_KEY_ID> \
+curl -X DELETE https://api-qflow.ztsolutions.tech/api/v1/api-keys/<API_KEY_ID> \
   -H "Authorization: Bearer <JWT_TOKEN>"
 ```
 
@@ -93,7 +93,7 @@ Every action executed with this key runs on behalf of the owning tutor (so exam 
 Rules: at least **2 options**, at least **1** with `"correct": true`.
 
 ```bash
-curl -X POST http://localhost:8080/api/v1/questions \
+curl -X POST https://api-qflow.ztsolutions.tech/api/v1/questions \
   -H "X-API-Key: <RAW_API_KEY>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -113,7 +113,7 @@ curl -X POST http://localhost:8080/api/v1/questions \
 Rules: **exact** 2 options labeled `"True"` and `"False"` (case-insensitive), **exact** 1 with `"correct": true`.
 
 ```bash
-curl -X POST http://localhost:8080/api/v1/questions \
+curl -X POST https://api-qflow.ztsolutions.tech/api/v1/questions \
   -H "X-API-Key: <RAW_API_KEY>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -133,15 +133,15 @@ curl -X POST http://localhost:8080/api/v1/questions \
 
 ```bash
 # List active questions (paginated)
-curl "http://localhost:8080/api/v1/questions?page=0&size=20" \
+curl "https://api-qflow.ztsolutions.tech/api/v1/questions?page=0&size=20" \
   -H "X-API-Key: <RAW_API_KEY>"
 
 # Get a question with its options
-curl http://localhost:8080/api/v1/questions/<QUESTION_ID> \
+curl https://api-qflow.ztsolutions.tech/api/v1/questions/<QUESTION_ID> \
   -H "X-API-Key: <RAW_API_KEY>"
 
 # Soft-delete a question
-curl -X DELETE http://localhost:8080/api/v1/questions/<QUESTION_ID> \
+curl -X DELETE https://api-qflow.ztsolutions.tech/api/v1/questions/<QUESTION_ID> \
   -H "X-API-Key: <RAW_API_KEY>"
 ```
 
@@ -154,7 +154,7 @@ curl -X DELETE http://localhost:8080/api/v1/questions/<QUESTION_ID> \
 Use `durationSeconds` for the timer (e.g., `1800` = 30 minutes). `durationMins` is automatically derived for backward compatibility.
 
 ```bash
-curl -X POST http://localhost:8080/api/v1/exams \
+curl -X POST https://api-qflow.ztsolutions.tech/api/v1/exams \
   -H "X-API-Key: <RAW_API_KEY>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -170,7 +170,7 @@ curl -X POST http://localhost:8080/api/v1/exams \
 ### 4.2 Attach & Order Questions
 
 ```bash
-curl -X PUT http://localhost:8080/api/v1/exams/<EXAM_ID>/questions \
+curl -X PUT https://api-qflow.ztsolutions.tech/api/v1/exams/<EXAM_ID>/questions \
   -H "X-API-Key: <RAW_API_KEY>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -184,14 +184,14 @@ curl -X PUT http://localhost:8080/api/v1/exams/<EXAM_ID>/questions \
 To inspect your exam questions **with** correct answers:
 
 ```bash
-curl "http://localhost:8080/api/v1/exams/<EXAM_ID>/questions?includeAnswers=true" \
+curl "https://api-qflow.ztsolutions.tech/api/v1/exams/<EXAM_ID>/questions?includeAnswers=true" \
   -H "X-API-Key: <RAW_API_KEY>"
 ```
 
 ### 4.3 Publish the Exam (Generate Share Code)
 
 ```bash
-curl -X POST http://localhost:8080/api/v1/exams/<EXAM_ID>/publish \
+curl -X POST https://api-qflow.ztsolutions.tech/api/v1/exams/<EXAM_ID>/publish \
   -H "X-API-Key: <RAW_API_KEY>"
 ```
 
@@ -201,17 +201,17 @@ Share the returned `shareCode` (8 uppercase characters) with your students.
 
 ```bash
 # List your exams (paginated)
-curl "http://localhost:8080/api/v1/exams?page=0&size=20" \
+curl "https://api-qflow.ztsolutions.tech/api/v1/exams?page=0&size=20" \
   -H "X-API-Key: <RAW_API_KEY>"
 
 # Update an exam
-curl -X PUT http://localhost:8080/api/v1/exams/<EXAM_ID> \
+curl -X PUT https://api-qflow.ztsolutions.tech/api/v1/exams/<EXAM_ID> \
   -H "X-API-Key: <RAW_API_KEY>" \
   -H "Content-Type: application/json" \
   -d '{ "durationSeconds": 2400, "retriable": false }'
 
 # Delete an exam
-curl -X DELETE http://localhost:8080/api/v1/exams/<EXAM_ID> \
+curl -X DELETE https://api-qflow.ztsolutions.tech/api/v1/exams/<EXAM_ID> \
   -H "X-API-Key: <RAW_API_KEY>"
 ```
 
@@ -224,7 +224,7 @@ curl -X DELETE http://localhost:8080/api/v1/exams/<EXAM_ID> \
 Ordered by highest `score` first, then fastest `timeTakenMins`, then earliest completion:
 
 ```bash
-curl "http://localhost:8080/api/v1/exams/<EXAM_ID>/leaderboard?page=0&size=20" \
+curl "https://api-qflow.ztsolutions.tech/api/v1/exams/<EXAM_ID>/leaderboard?page=0&size=20" \
   -H "X-API-Key: <RAW_API_KEY>"
 ```
 
@@ -258,7 +258,7 @@ Response (`200 OK`):
 To view all attempts (including retries and final scores) for a specific student on an exam:
 
 ```bash
-curl "http://localhost:8080/api/v1/exams/<EXAM_ID>/attempts?studentId=<STUDENT_ID>" \
+curl "https://api-qflow.ztsolutions.tech/api/v1/exams/<EXAM_ID>/attempts?studentId=<STUDENT_ID>" \
   -H "X-API-Key: <RAW_API_KEY>"
 ```
 

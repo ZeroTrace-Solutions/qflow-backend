@@ -11,7 +11,7 @@ This guide is designed to be **append-only across releases**: add new feature se
 | Environment | Base URL | Swagger UI | OpenAPI JSON |
 | --- | --- | --- | --- |
 | Local Dev | `http://localhost:8080` | `http://localhost:8080/swagger-ui.html` | `http://localhost:8080/v3/api-docs` |
-| Production | `https://api-qflow.ztsolutions.tech` _(update to your VPS domain)_ | Disabled in `prod` | Disabled in `prod` |
+| Production | `https://api-qflow.ztsolutions.tech` | Disabled in `prod` | Disabled in `prod` |
 
 All REST routes are prefixed with `/api/v1`.
 
