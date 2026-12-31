@@ -1,6 +1,6 @@
 # Frontend Integration Guide
 
-> **API Version:** `v1` | **Last Updated:** `2026-12-30` (`v1.1.0`)
+> **API Version:** `v1` | **Last Updated:** `2026-12-31` (`v1.2.0`)
 
 Everything the frontend team needs to integrate with the **QFlow Backend** REST API and WebSocket broker.
 
@@ -373,6 +373,9 @@ The broker is configured at `/ws` for upcoming live-session features:
 ---
 
 ## Changelog
+
+### v1.2.0 — 2026-12-31
+- **Added:** Tutor-managed student creation & listing (`POST /api/v1/students`, `GET /api/v1/students`, requires `ROLE_TEACHER` or `ROLE_TUTOR`, supports JWT and `X-API-Key`). Public self-signup as `STUDENT` via `POST /api/v1/auth/register` remains enabled (`createdById: null`).
 
 ### v1.1.0 — 2026-12-30
 - **Added:** Sign up (`POST /api/v1/auth/register`), Login (`POST /api/v1/auth/login`), and Current User (`GET /api/v1/auth/me`) documentation with TypeScript types and examples.
