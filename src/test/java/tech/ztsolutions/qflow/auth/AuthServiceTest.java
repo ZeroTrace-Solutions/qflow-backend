@@ -107,11 +107,45 @@ class AuthServiceTest {
 		when(jwtService.generateToken(eq(userId), eq("grace@example.com"), eq(List.of("ROLE_STUDENT")), any(Duration.class)))
 				.thenReturn("student-jwt");
 
-		AuthResponse response = authService.login(new LoginRequest("grace@example.com", "StrongPass1!"));
+		AuthResponse response = authService.login(new LoginRequest("grace@example.com", null, "StrongPass1!"));
 
 		assertThat(response.accessToken()).isEqualTo("student-jwt");
 		assertThat(response.user().name()).isEqualTo("Grace Hopper");
 		assertThat(response.user().roles()).containsExactly("ROLE_STUDENT");
+	}
+
+	@Test
+	void loginStudentSucceedsWithUsername() {
+		UUID userId = UUID.randomUUID();
+		User user = new User();
+		user.setId(userId);
+		user.setUsername("grace");
+		user.setEmail("grace@example.com");
+		user.setPassword("hashed-pw");
+
+		Student student = new Student();
+		student.setUserId(userId);
+		student.setUser(user);
+		student.setName("Grace Hopper");
+
+		when(userRepository.findByUsername("grace")).thenReturn(Optional.of(user));
+		when(passwordEncoder.matches("StrongPass1!", "hashed-pw")).thenReturn(true);
+		when(tutorRepository.findById(userId)).thenReturn(Optional.empty());
+		when(studentRepository.findById(userId)).thenReturn(Optional.of(student));
+		when(jwtService.generateToken(eq(userId), eq("grace@example.com"), eq(List.of("ROLE_STUDENT")), any(Duration.class)))
+				.thenReturn("student-jwt");
+
+		AuthResponse response = authService.login(new LoginRequest(null, "grace", "StrongPass1!"));
+
+		assertThat(response.accessToken()).isEqualTo("student-jwt");
+		assertThat(response.user().username()).isEqualTo("grace");
+	}
+
+	@Test
+	void loginRejectsWhenNeitherEmailNorUsernameProvided() {
+		assertThatThrownBy(() -> authService.login(new LoginRequest(null, "  ", "StrongPass1!")))
+				.isInstanceOf(IllegalArgumentException.class)
+				.hasMessageContaining("email or username");
 	}
 
 	@Test
@@ -124,7 +158,7 @@ class AuthServiceTest {
 		when(userRepository.findByEmail("grace@example.com")).thenReturn(Optional.of(user));
 		when(passwordEncoder.matches("WrongPass!", "hashed-pw")).thenReturn(false);
 
-		assertThatThrownBy(() -> authService.login(new LoginRequest("grace@example.com", "WrongPass!")))
+		assertThatThrownBy(() -> authService.login(new LoginRequest("grace@example.com", null, "WrongPass!")))
 				.isInstanceOf(BadCredentialsException.class);
 	}
 }
