@@ -83,6 +83,36 @@ class StudentServiceTest {
 	}
 
 	@Test
+	void createStudentWithoutEmailSucceeds() {
+		UUID tutorId = UUID.randomUUID();
+		UUID studentUserId = UUID.randomUUID();
+
+		Tutor tutor = new Tutor();
+		tutor.setUserId(tutorId);
+
+		when(tutorRepository.findById(tutorId)).thenReturn(Optional.of(tutor));
+		when(userRepository.findByUsername("stu_noemail")).thenReturn(Optional.empty());
+		when(passwordEncoder.encode("StrongPass1!")).thenReturn("hashed-pw");
+		when(userRepository.save(any(User.class))).thenAnswer(inv -> {
+			User u = inv.getArgument(0);
+			u.setId(studentUserId);
+			return u;
+		});
+		when(studentRepository.save(any(Student.class))).thenAnswer(inv -> {
+			Student s = inv.getArgument(0);
+			s.setUserId(studentUserId);
+			return s;
+		});
+
+		var request = new CreateStudentRequest("stu_noemail", "  ", "StrongPass1!", "No Email Student", null);
+		StudentResponse response = studentService.createStudent(tutorId, request);
+
+		assertThat(response.email()).isNull();
+		assertThat(response.username()).isEqualTo("stu_noemail");
+		assertThat(response.createdById()).isEqualTo(tutorId);
+	}
+
+	@Test
 	void createStudentRejectsDuplicateEmail() {
 		UUID tutorId = UUID.randomUUID();
 		when(tutorRepository.findById(tutorId)).thenReturn(Optional.of(new Tutor()));
