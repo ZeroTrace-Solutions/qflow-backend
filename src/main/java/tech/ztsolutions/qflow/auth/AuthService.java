@@ -81,14 +81,23 @@ public class AuthService {
 
 	@Transactional(readOnly = true)
 	public AuthResponse login(LoginRequest request) {
-		String email = request.email().trim().toLowerCase();
-
-		User user = userRepository.findByEmail(email)
-				.filter(u -> u.getDeletedAt() == null)
-				.orElseThrow(() -> new BadCredentialsException("Invalid email or password"));
+		User user;
+		if (request.email() != null && !request.email().isBlank()) {
+			String email = request.email().trim().toLowerCase();
+			user = userRepository.findByEmail(email)
+					.filter(u -> u.getDeletedAt() == null)
+					.orElseThrow(() -> new BadCredentialsException("Invalid credentials"));
+		} else if (request.username() != null && !request.username().isBlank()) {
+			String username = request.username().trim();
+			user = userRepository.findByUsername(username)
+					.filter(u -> u.getDeletedAt() == null)
+					.orElseThrow(() -> new BadCredentialsException("Invalid credentials"));
+		} else {
+			throw new IllegalArgumentException("Either email or username is required");
+		}
 
 		if (!passwordEncoder.matches(request.password(), user.getPassword())) {
-			throw new BadCredentialsException("Invalid email or password");
+			throw new BadCredentialsException("Invalid credentials");
 		}
 
 		AuthUserResponse profile = buildProfile(user);
