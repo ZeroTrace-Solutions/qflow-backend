@@ -1,6 +1,6 @@
 # Frontend Integration Guide
 
-> **API Version:** `v1` | **Last Updated:** `2026-12-31` (`v1.2.0`)
+> **API Version:** `v1` | **Last Updated:** `2026-12-31` (`v1.3.0`)
 
 Everything the frontend team needs to integrate with the **QFlow Backend** REST API and WebSocket broker.
 
@@ -51,7 +51,8 @@ export interface RegisterRequest {
 }
 
 export interface LoginRequest {
-  email: string;
+  email?: string;     // provide email OR username
+  username?: string;  // students (and tutors) can log in by username
   password: string;
 }
 
@@ -373,6 +374,9 @@ The broker is configured at `/ws` for upcoming live-session features:
 ---
 
 ## Changelog
+
+### v1.3.0 — 2026-12-31
+- **Added:** `POST /api/v1/auth/login` now accepts either `email` or `username` along with `password`.
 
 ### v1.2.0 — 2026-12-31
 - **Added:** Tutor-managed student creation & listing (`POST /api/v1/students`, `GET /api/v1/students`, requires `ROLE_TEACHER` or `ROLE_TUTOR`, supports JWT and `X-API-Key`). Public self-signup as `STUDENT` via `POST /api/v1/auth/register` remains enabled (`createdById: null`).
