@@ -32,10 +32,12 @@ public class StudentService {
 		Tutor tutor = tutorRepository.findById(tutorId)
 				.orElseThrow(() -> new EntityNotFoundException("Tutor not found: " + tutorId));
 
-		String email = request.email().trim().toLowerCase();
+		String email = (request.email() != null && !request.email().isBlank())
+				? request.email().trim().toLowerCase()
+				: null;
 		String username = request.username().trim();
 
-		if (userRepository.findByEmail(email).isPresent()) {
+		if (email != null && userRepository.findByEmail(email).isPresent()) {
 			throw new IllegalStateException("Email is already registered");
 		}
 		if (userRepository.findByUsername(username).isPresent()) {
