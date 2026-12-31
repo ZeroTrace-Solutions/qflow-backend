@@ -217,9 +217,52 @@ curl -X DELETE http://localhost:8080/api/v1/exams/<EXAM_ID> \
 
 ---
 
-## 5. Get Exam Results & Leaderboard
+## 5. Create & List Students (Tutor-Managed)
 
-### 5.1 Ranked Leaderboard
+You can create student accounts on behalf of your students using your `X-API-Key` (or tutor JWT).  
+- `email` is **optional** for students.
+- Students can log in using their `username` (or `email` if provided) via `POST https://api-qflow.ztsolutions.tech/api/v1/auth/login`.
+- Public student self-signup (`POST /api/v1/auth/register` with `"role": "STUDENT"`) also remains available.
+
+### 5.1 Create a Student
+
+```bash
+curl -X POST https://api-qflow.ztsolutions.tech/api/v1/students \
+  -H "X-API-Key: <RAW_API_KEY>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "username": "stu_grace",
+    "password": "StrongPassword123!",
+    "name": "Grace Hopper"
+  }'
+```
+
+Response (`201 Created`):
+
+```json
+{
+  "id": "f10e8b22-3344-4d55-9a66-7b88c99d0011",
+  "username": "stu_grace",
+  "email": null,
+  "name": "Grace Hopper",
+  "dob": null,
+  "createdById": "c7a1f3d0-2211-4b55-9a88-112233445566",
+  "createdAt": "2026-12-31T06:00:00Z"
+}
+```
+
+### 5.2 List Students You Created
+
+```bash
+curl "https://api-qflow.ztsolutions.tech/api/v1/students?page=0&size=20" \
+  -H "X-API-Key: <RAW_API_KEY>"
+```
+
+---
+
+## 6. Get Exam Results & Leaderboard
+
+### 6.1 Ranked Leaderboard
 
 Ordered by highest `score` first, then fastest `timeTakenMins`, then earliest completion:
 
@@ -253,7 +296,7 @@ Response (`200 OK`):
 }
 ```
 
-### 5.2 Individual Student Attempts / Results
+### 6.2 Individual Student Attempts / Results
 
 To view all attempts (including retries and final scores) for a specific student on an exam:
 
@@ -284,7 +327,7 @@ Response (`200 OK`):
 
 ---
 
-## 6. Common Errors
+## 7. Common Errors
 
 | Status | Cause |
 | --- | --- |
@@ -294,7 +337,7 @@ Response (`200 OK`):
 | `404 Not Found` | Exam, question, image, or share code does not exist |
 | `413 Content Too Large` | Uploaded image exceeds 5 MB |
 
-## 7. Security Best Practices
+## 8. Security Best Practices
 
 - Never commit `rawKey` to git or expose it in frontend browser code — keep it in server-side/agent env vars.
 - Set `expiresAt` on temporary keys and revoke unused keys with `DELETE /api/v1/api-keys/{id}`.
