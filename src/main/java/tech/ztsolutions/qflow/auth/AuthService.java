@@ -39,10 +39,15 @@ public class AuthService {
 
 	@Transactional
 	public AuthResponse register(RegisterRequest request) {
-		String email = request.email().trim().toLowerCase();
+		String email = (request.email() != null && !request.email().isBlank())
+				? request.email().trim().toLowerCase()
+				: null;
 		String username = request.username().trim();
 
-		if (userRepository.findByEmail(email).isPresent()) {
+		if (request.role() == AccountRole.TUTOR && email == null) {
+			throw new IllegalArgumentException("Email is required for tutor accounts");
+		}
+		if (email != null && userRepository.findByEmail(email).isPresent()) {
 			throw new IllegalStateException("Email is already registered");
 		}
 		if (userRepository.findByUsername(username).isPresent()) {
